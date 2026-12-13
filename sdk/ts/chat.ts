@@ -21,6 +21,8 @@ const stop = chat.on((e) => {
     case 'hello': console.log(`${e.person.name} is here`); break;
     case 'left': console.log(`${e.id} left`); break;
     case 'reaction': console.log(`${e.from} ${e.on ? 'reacted' : 'took back'} ${e.emoji} on ${e.id}`); break;
+    case 'pins': console.log(`${e.ids.length} pinned messages`); break;
+    case 'comments': console.log(`comments on ${e.id} are ${e.open ? 'on' : 'off'}`); break;
     case 'removed': console.log(e.banned ? 'banned' : 'removed'); break;
     case 'closed': console.log('the connection closed'); break;
   }
@@ -67,6 +69,30 @@ chat.react(post.id, '🔥');
 chat.react(post.id, '👍');
 chat.unreact(post.id, '👍');
 for (const r of chat.reactions(post.id)) console.log(r.emoji, r.count, r.by, r.mine); // 🔥 1 [ your id ] true
+// #endregion
+
+// #region pins
+if (chat.mayPin) {
+  const rules = await chat.send('Read the rules before you post.');
+  chat.pin(post.id); // pinned message #1
+  chat.pin(rules.id); // now #1, and the post #2
+  chat.setPins([post.id, rules.id]); // or the whole list at once, #1 first
+  chat.unpin(rules.id);
+}
+console.log(`${chat.pins.length} pinned messages`); // the ids, #1 first
+chat.pinned.forEach((m, i) => console.log(`Pinned message #${i + 1}: ${m.text}`)); // the ones held
+// #endregion
+
+// #region comments
+const call = await chat.send('Short ETH here. No comments on this one.', { comments: false });
+console.log(chat.commentsOpen(call.id)); // false
+try {
+  await chat.send('In with you.', { thread: call.id });
+} catch (e) {
+  console.log((e as Error).message); // not allowed: comments are turned off on this post
+}
+if (chat.mayTurnComments(post.id)) chat.setComments(post.id, false); // off for everyone, from now
+chat.setComments(call.id, true); // on again
 // #endregion
 
 // #region edit

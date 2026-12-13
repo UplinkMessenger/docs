@@ -45,7 +45,7 @@
   <tr><td>Send</td><td><code>await chat.send(text)</code></td><td><code>chat.send(text).await?</code></td><td><code>chat.Send(text)</code></td><td><code>await chat.send(text)</code></td></tr>
   <tr><td>Reply, thread</td><td><code>chat.send(text, { replyTo, thread })</code></td><td><code>chat.send_with(text, reply_to, thread)</code></td><td><code>chat.SendWith(text, uplink.SendOptions{ReplyTo, Thread})</code></td><td><code>chat.send(text, replyTo:, thread:)</code></td></tr>
   <tr><td>With cards</td><td><code>chat.send(text, { embeds: [{ kind, title, … }] })</code></td><td><code>chat.send_embeds(text, &amp;[Embed::new(kind).title(…)]).await?</code></td><td><code>chat.SendWith(text, uplink.SendOptions{Embeds: []uplink.Embed{…}})</code></td><td><code>await chat.send(text, embeds: [Embed(kind, title: …)])</code></td></tr>
-  <tr><td>Cards, any of the above</td><td><code>chat.send(text, { embeds, replyTo, thread })</code></td><td><code>chat.send_full(text, &amp;embeds, reply_to, thread).await?</code></td><td><code>chat.SendWith(text, uplink.SendOptions{Embeds, ReplyTo, Thread})</code></td><td><code>chat.send(text, embeds:, replyTo:, thread:)</code></td></tr>
+  <tr><td>Cards, any of the above</td><td><code>chat.send(text, { embeds, replyTo, thread })</code></td><td><code>chat.send_full(text, &amp;embeds, reply_to, thread).await?</code>, or <code>chat.send_options(text, &amp;SendOptions { … }).await?</code></td><td><code>chat.SendWith(text, uplink.SendOptions{Embeds, ReplyTo, Thread})</code></td><td><code>chat.send(text, embeds:, replyTo:, thread:)</code></td></tr>
   <tr><td>A message's cards</td><td><code>message.embeds</code></td><td><code>m.embeds</code></td><td><code>m.Embeds</code></td><td><code>message.embeds</code></td></tr>
   <tr><td>Check a card</td><td><code>checkEmbed(card)</code></td><td><code>card.check()?</code></td><td><code>card.Check()</code></td><td><code>card.check()</code></td></tr>
   <tr><td>Edit</td><td><code>chat.edit(id, text)</code></td><td><code>chat.edit(id, text)?</code></td><td><code>chat.Edit(id, text)</code></td><td><code>chat.edit(id, text)</code></td></tr>
@@ -68,6 +68,23 @@
   <tr><td>React, take it back</td><td><code>chat.react(id, emoji), chat.unreact(id, emoji)</code></td><td><code>chat.react(id, emoji)?, chat.unreact(id, emoji)?</code></td><td><code>chat.React(id, emoji), chat.Unreact(id, emoji)</code></td><td><code>chat.react(id, emoji), chat.unreact(id, emoji)</code></td></tr>
   <tr><td>A message's reactions</td><td><code>chat.reactions(id)</code>: <code>{ emoji, count, by, mine }</code></td><td><code>chat.reactions(id)</code>: <code>ReactionCount</code></td><td><code>chat.Reactions(id)</code>: <code>uplink.ReactionCount</code></td><td><code>chat.reactions(id)</code>: <code>ReactionCount</code></td></tr>
 </table>
+<h2 id="pins">Pins and comments turned off</h2>
+<table class="names">
+  <tr><th></th><th>TypeScript</th><th>Rust</th><th>Go</th><th>Dart</th></tr>
+  <tr><td>Pin, as #1</td><td><code>chat.pin(id)</code></td><td><code>chat.pin(id)?</code></td><td><code>chat.Pin(id)</code></td><td><code>chat.pin(id)</code></td></tr>
+  <tr><td>Unpin</td><td><code>chat.unpin(id)</code></td><td><code>chat.unpin(id)?</code></td><td><code>chat.Unpin(id)</code></td><td><code>chat.unpin(id)</code></td></tr>
+  <tr><td>The whole list</td><td><code>chat.setPins(ids)</code></td><td><code>chat.set_pins(&amp;ids)?</code></td><td><code>chat.SetPins(ids)</code></td><td><code>chat.setPins(ids)</code></td></tr>
+  <tr><td>The pinned ids, #1 first</td><td><code>chat.pins</code></td><td><code>chat.pins()</code></td><td><code>chat.Pins()</code></td><td><code>chat.pins</code></td></tr>
+  <tr><td>The pinned messages held</td><td><code>chat.pinned</code></td><td><code>chat.pinned()</code></td><td><code>chat.Pinned()</code></td><td><code>chat.pinned</code></td></tr>
+  <tr><td>May I pin?</td><td><code>chat.mayPin</code></td><td><code>chat.may_pin()</code></td><td><code>chat.MayPin()</code></td><td><code>chat.mayPin</code></td></tr>
+  <tr><td>The most pins</td><td><code>PINS_MOST</code></td><td><code>PINS_MOST</code></td><td><code>uplink.PinsMost</code></td><td><code>pinsMost</code></td></tr>
+  <tr><td>A post with comments off</td><td><code>chat.send(text, { comments: false })</code></td><td><code>chat.send_options(text, &amp;SendOptions { comments_off: true, .. }).await?</code></td><td><code>chat.SendWith(text, uplink.SendOptions{CommentsOff: true})</code></td><td><code>chat.send(text, comments: false)</code></td></tr>
+  <tr><td>Turn them on or off</td><td><code>chat.setComments(id, open)</code></td><td><code>chat.set_comments(id, open)?</code></td><td><code>chat.SetComments(id, open)</code></td><td><code>chat.setComments(id, open: …)</code></td></tr>
+  <tr><td>Are they on?</td><td><code>chat.commentsOpen(id)</code></td><td><code>chat.comments_open(id)</code></td><td><code>chat.CommentsOpen(id)</code></td><td><code>chat.commentsOpen(id)</code></td></tr>
+  <tr><td>May I turn them?</td><td><code>chat.mayTurnComments(id)</code></td><td><code>chat.may_turn_comments(id)</code></td><td><code>chat.MayTurnComments(id)</code></td><td><code>chat.mayTurnComments(id)</code></td></tr>
+  <tr><td>Sent with them off</td><td><code>m.noComments</code></td><td><code>m.no_comments</code></td><td><code>m.NoComments</code></td><td><code>m.noComments</code></td></tr>
+  <tr><td>No such message or post</td><td><code>Error('no such …')</code></td><td><code>Error::Other</code></td><td><code>uplink.ErrNoSuchMessage</code>, <code>uplink.ErrNoSuchPost</code></td><td><code>ArgumentError</code></td></tr>
+</table>
 <h2 id="events">Events</h2>
 <table class="names">
   <tr><th></th><th>TypeScript</th><th>Rust</th><th>Go</th><th>Dart</th></tr>
@@ -78,6 +95,8 @@
   <tr><td>Someone left</td><td><code>{ type: 'left', id }</code></td><td><code>ChatEvent::Left { id }</code></td><td><code>uplink.LeftEvent{ID}</code></td><td><code>LeftEvent(id)</code></td></tr>
   <tr><td>Typing</td><td><code>{ type: 'typing', id, on }</code></td><td><code>ChatEvent::Typing { id, on }</code></td><td><code>uplink.TypingEvent{ID, On}</code></td><td><code>TypingEvent(id, on)</code></td></tr>
   <tr><td>A reaction</td><td><code>{ type: 'reaction', id, from, emoji, on }</code></td><td><code>ChatEvent::Reaction { id, from, emoji, on }</code></td><td><code>uplink.ReactionEvent{ID, From, Emoji, On}</code></td><td><code>ReactionEvent(id, from, emoji, on)</code></td></tr>
+  <tr><td>The pins changed</td><td><code>{ type: 'pins', ids }</code></td><td><code>ChatEvent::Pins(ids)</code></td><td><code>uplink.PinsEvent{IDs}</code></td><td><code>PinsEvent(ids)</code></td></tr>
+  <tr><td>Comments turned on or off</td><td><code>{ type: 'comments', id, open }</code></td><td><code>ChatEvent::Comments { id, open }</code></td><td><code>uplink.CommentsEvent{ID, Open}</code></td><td><code>CommentsEvent(id, open: …)</code></td></tr>
   <tr><td>A newer member list</td><td><code>{ type: 'members', list }</code></td><td><code>ChatEvent::Members(list)</code></td><td><code>uplink.MembersEvent{List}</code></td><td><code>MembersEvent(list)</code></td></tr>
   <tr><td>A newer roster</td><td><code>{ type: 'roster', roster }</code></td><td><code>ChatEvent::Roster(roster)</code></td><td><code>uplink.RosterEvent{Roster}</code></td><td><code>RosterEvent(roster)</code></td></tr>
   <tr><td>You were put out</td><td><code>{ type: 'removed', banned }</code></td><td><code>ChatEvent::Removed { banned }</code></td><td><code>uplink.RemovedEvent{Banned}</code></td><td><code>RemovedEvent(banned)</code></td></tr>
