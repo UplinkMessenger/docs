@@ -32,6 +32,10 @@ Future<void> main() async {
         print('$id left');
       case ReactionEvent(:final id, :final from, :final emoji, :final on):
         print('$from ${on ? 'reacted' : 'took back'} $emoji on $id');
+      case PinsEvent(:final ids):
+        print('${ids.length} pinned messages');
+      case CommentsEvent(:final id, :final open):
+        print('comments on $id are ${open ? 'on' : 'off'}');
       case RemovedEvent(:final banned):
         print(banned ? 'banned' : 'removed');
       case ChatClosed():
@@ -84,6 +88,32 @@ Future<void> main() async {
   for (final r in chat.reactions(post.id)) {
     print('${r.emoji} ${r.count} ${r.by} ${r.mine}'); // 🔥 1 [your id] true
   }
+  // #endregion
+
+  // #region pins
+  if (chat.mayPin) {
+    final rules = await chat.send('Read the rules before you post.');
+    chat.pin(post.id); // pinned message #1
+    chat.pin(rules.id); // now #1, and the post #2
+    chat.setPins([post.id, rules.id]); // or the whole list at once, #1 first
+    chat.unpin(rules.id);
+  }
+  print('${chat.pins.length} pinned messages'); // the ids, #1 first
+  for (final (i, m) in chat.pinned.indexed) {
+    print('Pinned message #${i + 1}: ${m.text}'); // the ones held
+  }
+  // #endregion
+
+  // #region comments
+  final call = await chat.send('Short ETH here. No comments on this one.', comments: false);
+  print(chat.commentsOpen(call.id)); // false
+  try {
+    await chat.send('In with you.', thread: call.id);
+  } on NotAllowed catch (e) {
+    print(e); // not allowed: comments are turned off on this post
+  }
+  if (chat.mayTurnComments(post.id)) chat.setComments(post.id, open: false); // off for everyone, from now
+  chat.setComments(call.id, open: true); // on again
   // #endregion
 
   // #region edit

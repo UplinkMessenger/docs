@@ -54,6 +54,10 @@ func main() {
 			fmt.Printf("%s left\n", e.ID)
 		case uplink.ReactionEvent:
 			fmt.Printf("%s reacted %s on %s (on: %v)\n", e.From, e.Emoji, e.ID, e.On)
+		case uplink.PinsEvent:
+			fmt.Printf("%d pinned messages\n", len(e.IDs))
+		case uplink.CommentsEvent:
+			fmt.Printf("comments on %s open: %v\n", e.ID, e.Open)
 		case uplink.RemovedEvent:
 			fmt.Println("put out; banned:", e.Banned)
 		case uplink.ClosedEvent:
@@ -120,6 +124,38 @@ func main() {
 	for _, r := range chat.Reactions(post.ID) {
 		fmt.Println(r.Emoji, r.Count, r.By, r.Mine) // 🔥 1 [your id] true
 	}
+	// #endregion
+
+	// #region pins
+	if chat.MayPin() {
+		rules, err := chat.Send("Read the rules before you post.")
+		if err != nil {
+			log.Fatal(err)
+		}
+		chat.Pin(post.ID)                         // pinned message #1
+		chat.Pin(rules.ID)                        // now #1, and the post #2
+		chat.SetPins([]string{post.ID, rules.ID}) // or the whole list at once, #1 first
+		chat.Unpin(rules.ID)
+	}
+	fmt.Printf("%d pinned messages\n", len(chat.Pins())) // the ids, #1 first
+	for i, m := range chat.Pinned() {
+		fmt.Printf("Pinned message #%d: %s\n", i+1, m.Text) // the ones held
+	}
+	// #endregion
+
+	// #region comments
+	call, err := chat.SendWith("Short ETH here. No comments on this one.", uplink.SendOptions{CommentsOff: true})
+	if err != nil {
+		log.Fatal(err)
+	}
+	fmt.Println(chat.CommentsOpen(call.ID)) // false
+	if _, err := chat.SendWith("In with you.", uplink.SendOptions{Thread: call.ID}); err != nil {
+		fmt.Println(err) // not allowed: comments are turned off on this post
+	}
+	if chat.MayTurnComments(post.ID) {
+		chat.SetComments(post.ID, false) // off for everyone, from now
+	}
+	chat.SetComments(call.ID, true) // on again
 	// #endregion
 
 	// #region edit

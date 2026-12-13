@@ -1,4 +1,4 @@
-use uplink_core::{ChatEvent, Hub, Keys, Space, SpaceChat, ThreadNode};
+use uplink_core::{ChatEvent, Hub, Keys, SendOptions, Space, SpaceChat, ThreadNode};
 
 #[tokio::main]
 async fn main() -> Result<(), uplink_core::Error> {
@@ -28,6 +28,10 @@ async fn main() -> Result<(), uplink_core::Error> {
                 ChatEvent::Left { id } => println!("{id} left"),
                 ChatEvent::Reaction { id, from, emoji, on } => {
                     println!("{from} {} {emoji} on {id}", if on { "reacted" } else { "took back" })
+                }
+                ChatEvent::Pins(ids) => println!("{} pinned messages", ids.len()),
+                ChatEvent::Comments { id, open } => {
+                    println!("comments on {id} are {}", if open { "on" } else { "off" })
                 }
                 ChatEvent::Removed { banned } => println!("{}", if banned { "banned" } else { "removed" }),
                 ChatEvent::Closed { .. } => println!("the connection closed"),
@@ -82,6 +86,33 @@ async fn main() -> Result<(), uplink_core::Error> {
     for r in chat.reactions(&post.id) {
         println!("{} {} {:?} {}", r.emoji, r.count, r.by, r.mine); // 🔥 1 [your id] true
     }
+    // #endregion
+
+    // #region pins
+    if chat.may_pin() {
+        let rules = chat.send("Read the rules before you post.").await?;
+        chat.pin(&post.id)?; // pinned message #1
+        chat.pin(&rules.id)?; // now #1, and the post #2
+        chat.set_pins(&[post.id.clone(), rules.id.clone()])?; // or the whole list at once, #1 first
+        chat.unpin(&rules.id)?;
+    }
+    println!("{} pinned messages", chat.pins().len()); // the ids, #1 first
+    for (i, m) in chat.pinned().iter().enumerate() {
+        println!("Pinned message #{}: {}", i + 1, m.text); // the ones held
+    }
+    // #endregion
+
+    // #region comments
+    let off = SendOptions { comments_off: true, ..SendOptions::default() };
+    let call = chat.send_options("Short ETH here. No comments on this one.", &off).await?;
+    println!("{}", chat.comments_open(&call.id)); // false
+    if let Err(e) = chat.send_with("In with you.", None, Some(&call.id)).await {
+        println!("{e}"); // not allowed: comments are turned off on this post
+    }
+    if chat.may_turn_comments(&post.id) {
+        chat.set_comments(&post.id, false)?; // off for everyone, from now
+    }
+    chat.set_comments(&call.id, true)?; // on again
     // #endregion
 
     // #region edit
