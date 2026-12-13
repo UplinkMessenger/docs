@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"log"
 	"os"
+	"strings"
 	"time"
 
 	uplink "github.com/UplinkMessenger/uplink-sdk/go"
@@ -51,6 +52,8 @@ func main() {
 			fmt.Printf("%s is here\n", e.Person.Name)
 		case uplink.LeftEvent:
 			fmt.Printf("%s left\n", e.ID)
+		case uplink.ReactionEvent:
+			fmt.Printf("%s reacted %s on %s (on: %v)\n", e.From, e.Emoji, e.ID, e.On)
 		case uplink.RemovedEvent:
 			fmt.Println("put out; banned:", e.Banned)
 		case uplink.ClosedEvent:
@@ -66,6 +69,57 @@ func main() {
 	}
 	chat.SendWith("Hello to you", uplink.SendOptions{ReplyTo: hi.ID})
 	chat.SendWith("A thread under it", uplink.SendOptions{Thread: hi.ID})
+	// #endregion
+
+	// #region threads
+	post, err := chat.Send("Long BTC into the close.")
+	if err != nil {
+		log.Fatal(err)
+	}
+	comment, _ := chat.SendWith("In with you.", uplink.SendOptions{Thread: post.ID})         // depth 1, a comment
+	reply, _ := chat.SendWith("Where is your stop?", uplink.SendOptions{Thread: comment.ID}) // depth 2, a reply
+	last, _ := chat.SendWith("Under the 4h low.", uplink.SendOptions{Thread: reply.ID})      // depth 3, the deepest
+	fmt.Println(last.Thread == post.ID, last.Parent == reply.ID, last.Depth)                 // true true 3
+	if _, err := chat.SendWith("One more", uplink.SendOptions{Thread: last.ID}); err != nil {
+		fmt.Println(err) // too deep: replies nest 3 levels at most
+	}
+	// #endregion
+
+	// #region tree
+	var show func(n uplink.ThreadNode)
+	show = func(n uplink.ThreadNode) {
+		text := "(deleted)"
+		if n.Message != nil {
+			text = n.Message.Text
+		}
+		fmt.Println(strings.Repeat("  ", n.Depth) + text)
+		for _, c := range n.Children {
+			show(c)
+		}
+	}
+	if tree, ok := chat.Tree(post.ID); ok {
+		show(tree)
+	}
+	for _, m := range chat.Children(comment.ID) {
+		fmt.Println(m.Text) // what is right under the comment
+	}
+	fmt.Println(chat.ChildCount(comment.ID), chat.ReplyCount(post.ID)) // 1 3
+	// #endregion
+
+	// #region deleted
+	chat.Delete(comment.ID)
+	if chat.ChildCount(comment.ID) > 0 {
+		fmt.Println("show a placeholder: its replies stay under it")
+	}
+	// #endregion
+
+	// #region reactions
+	chat.React(post.ID, "🔥")
+	chat.React(post.ID, "👍")
+	chat.Unreact(post.ID, "👍")
+	for _, r := range chat.Reactions(post.ID) {
+		fmt.Println(r.Emoji, r.Count, r.By, r.Mine) // 🔥 1 [your id] true
+	}
 	// #endregion
 
 	// #region edit

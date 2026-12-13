@@ -1,4 +1,4 @@
-import { Hub, Keys, Space, SpaceChat } from '@uplinkmessenger/uplink-sdk';
+import { Hub, Keys, Space, SpaceChat, type ThreadNode } from '@uplinkmessenger/uplink-sdk';
 
 const keys = Keys.fromHex(process.env.UPLINK_KEY ?? '');
 const space = Space.fromLink(process.env.UPLINK_SPACE ?? '');
@@ -20,6 +20,7 @@ const stop = chat.on((e) => {
     case 'deleted': console.log(`${e.id} was taken away`); break;
     case 'hello': console.log(`${e.person.name} is here`); break;
     case 'left': console.log(`${e.id} left`); break;
+    case 'reaction': console.log(`${e.from} ${e.on ? 'reacted' : 'took back'} ${e.emoji} on ${e.id}`); break;
     case 'removed': console.log(e.banned ? 'banned' : 'removed'); break;
     case 'closed': console.log('the connection closed'); break;
   }
@@ -30,6 +31,42 @@ const stop = chat.on((e) => {
 const hi = await chat.send('Hello, everyone');
 await chat.send('Hello to you', { replyTo: hi.id });
 await chat.send('A thread under it', { thread: hi.id });
+// #endregion
+
+// #region threads
+const post = await chat.send('Long BTC into the close.');
+const comment = await chat.send('In with you.', { thread: post.id }); // depth 1, a comment
+const reply = await chat.send('Where is your stop?', { thread: comment.id }); // depth 2, a reply
+const last = await chat.send('Under the 4h low.', { thread: reply.id }); // depth 3, the deepest
+console.log(last.thread === post.id, last.parent === reply.id, last.depth); // true true 3
+try {
+  await chat.send('One more', { thread: last.id });
+} catch (e) {
+  console.log((e as Error).message); // too deep: replies nest 3 levels at most
+}
+// #endregion
+
+// #region tree
+const show = (n: ThreadNode) => {
+  console.log('  '.repeat(n.depth) + (n.message?.text ?? '(deleted)'));
+  n.children.forEach(show);
+};
+const tree = chat.tree(post.id); // null where the post isn't here
+if (tree) show(tree);
+console.log(chat.children(comment.id).map((m) => m.text)); // what is right under the comment
+console.log(chat.childCount(comment.id), chat.replyCount(post.id)); // 1 3
+// #endregion
+
+// #region deleted
+chat.delete(comment.id);
+if (chat.childCount(comment.id) > 0) console.log('show a placeholder: its replies stay under it');
+// #endregion
+
+// #region reactions
+chat.react(post.id, '🔥');
+chat.react(post.id, '👍');
+chat.unreact(post.id, '👍');
+for (const r of chat.reactions(post.id)) console.log(r.emoji, r.count, r.by, r.mine); // 🔥 1 [ your id ] true
 // #endregion
 
 // #region edit
