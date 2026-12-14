@@ -155,6 +155,14 @@ Everything comes from one key, `K`: the space's key, or in a members-only space 
 
 In a members-only space the names move with the key. A registered device that takes a newer epoch's key, or makes one, unregisters from the old scope and registers in the new; one told it is removed unregisters.
 
+An app's background handler runs without the chat open, so it needs these names kept somewhere it can read. It keeps the names themselves, never `K`. Each library writes them out (`pushKeys.toJSON()` and the like) as one small object, and reads them back strictly (`PushKeys.fromJson`), refusing anything else:
+
+```
+{"v":1,"s":"<scope, 32 hex>","t":"<token, 64 hex>","h":"<hint key, 64 hex>","r":"<reply key, 64 hex>"}
+```
+
+What is kept opens hints and registers in the scope, and nothing more: no message is sealed with any of it. When a new epoch moves the scope, the chat says so with a `pushKeys` event, and the app writes the new names over the old. Spaces that aren't members-only never send it. A phone that kept the names from before a removal can't open a hint sealed after it, and each library's tests check exactly that; the push vectors hold the written form and the forms every library must refuse.
+
 ### The hint
 
 Two things wake a phone, and the libraries name them `leaderPost` and `replyToMe` (`lp` and `rm` on the wire):
@@ -188,7 +196,8 @@ The relay wakes every device registered in the scope that wants a kind the hint 
 | The relay | See packet sizes, times and who sends them, as for any message. For pushes, see who registered where, when hints go and their kinds, and the buckets | Tell a reaction or a pin from a message by its kind: all are sealed alike. Open a hint |
 | Apple and Google | See that a device was woken, when, and a sealed blob of fixed size | Anything in it |
 | A member put out of an open space | Keep `K`, so, unless they unregistered, go on being woken and open hints: ids, names and times | Read words from a hint: there are none |
-| A member removed from a members-only space | Keep their old scope, where nobody hints any more | Open any hint said after, or register in the new scope, whose token comes from a key they never get |
+| A member removed from a members-only space | Keep their old scope and the push names they saved, where nobody hints any more | Open any hint said after, or register in the new scope, whose token comes from a key they never get |
+| Someone who steals a phone's saved push names | Open that scope's hints, register in it, and hand the relay hints there until the epoch turns, which phones still judge by their signer and the roster | Read anything said: the names hold no message key |
 | Anyone with an open group's link | Read every channel | Read a members-only group, which has no link |
 | A member | Send hints that claim anything | Make a phone believe a host's post from a non-host, or a reply that doesn't name it; the relay's limits bound the noise |
 
