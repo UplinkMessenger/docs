@@ -59,7 +59,10 @@ body { font-size: var(--read-size); }
 .meta { color: var(--ink-3); font-size: .88em; margin: -.4rem 0 1.4rem; }
 .outline { margin: 0 0 1.8rem; border: 1px solid var(--rule); border-radius: var(--r-lg); background: var(--paper); }
 .outline summary { cursor: pointer; padding: .7rem 1rem; font: italic 700 .8rem/1.3 var(--display); letter-spacing: .14em; text-transform: uppercase; color: var(--ink-2); }
-.outline ol { margin: 0; padding: 0 1rem .8rem 2.2rem; }
+/* The chapter's sections in line with its heading, the numbers lined up on the right (Matt, 2026-12-15). */
+.outline ol { margin: 0; padding: .1rem 1rem .9rem 1rem; list-style: none; counter-reset: sec; }
+.outline li { counter-increment: sec; display: grid; grid-template-columns: 1.6em 1fr; gap: .35em; margin: .25rem 0; }
+.outline li::before { content: counter(sec) "."; text-align: right; color: var(--ink-3); font-variant-numeric: tabular-nums; }
 .outline a { text-decoration: none; color: var(--ink-2); }
 .outline a:hover { color: var(--ink); }
 .page .note { display: block; margin: 1.3rem 0; }
