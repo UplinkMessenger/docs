@@ -228,3 +228,21 @@ body.listening .toast { bottom: 5.5rem; }
 .contents ol { display: flex; flex-direction: column; gap: 3px; }
 .contents .toc-secs { gap: 1px; }
 .page .table tr { margin-bottom: .9rem; }
+
+/* The sidebar folded away on a wide screen, and full screen reading (Matt, 2026-12-15). The contents button stays in
+   the bar to bring it back; the page centres in the whole width. In full screen the bar slides away until the pointer
+   comes to the top or a key is used, and the page gets a little more room. */
+#full .fs-off, #full[aria-pressed="true"] .fs-on { display: none; }
+#full[aria-pressed="true"] .fs-off { display: inline; }
+@media (min-width: 840px) {
+  body.side-off #open-toc { display: inline-flex !important; }
+  .contents { transition: transform .25s ease; }
+  body.side-off .contents, body.side-off .contents[hidden] { transform: translateX(-100%); visibility: hidden; transition: transform .25s ease, visibility 0s .25s; }
+  body.side-off .page { margin-left: auto; margin-right: auto; }
+  body.side-off .player { left: .75rem !important; }
+  #open-toc { display: inline-flex !important; }
+}
+body.full .bar { transform: translateY(-100%); transition: transform .3s ease; }
+body.full .bar:hover, body.full .bar:focus-within { transform: none; }
+body.full.bar-peek .bar { transform: none; }
+body.full .page { padding-top: 2.5rem; }

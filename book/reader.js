@@ -94,7 +94,28 @@
   function openToc() { $('toc').hidden = false; $('scrim').hidden = false; $('open-toc').setAttribute('aria-expanded', 'true');
     var on = $('toc').querySelector('[aria-current="true"]'); if (on) on.scrollIntoView({ block: 'center' }); }
   function closeToc() { $('toc').hidden = true; $('scrim').hidden = true; $('open-toc').setAttribute('aria-expanded', 'false'); }
-  $('open-toc').onclick = function () { $('toc').hidden ? openToc() : closeToc(); };
+  // On a wide screen the contents button folds the sidebar away and back, remembered across reloads; Full screen folds
+  // it too and hides the browser's own frame (Matt, 2026-12-15: "collapse the sidebar and have a full screen reading
+  // experience").
+  var wide = matchMedia('(min-width: 840px)'), SIDE = 'uplink-book-side-off';
+  function sideOff(on, keep) { document.body.classList.toggle('side-off', on); $('open-toc').setAttribute('aria-expanded', String(!on));
+    if (!keep) try { localStorage.setItem(SIDE, on ? '1' : ''); } catch (e) {} }
+  try { if (localStorage.getItem(SIDE)) sideOff(true, true); } catch (e) {}
+  $('open-toc').onclick = function () {
+    if (wide.matches) return sideOff(!document.body.classList.contains('side-off'));
+    $('toc').hidden ? openToc() : closeToc(); };
+  var sideBefore = false;
+  function setFull(on) {
+    if (on) { sideBefore = document.body.classList.contains('side-off'); document.body.classList.add('full', 'side-off');
+      if (document.documentElement.requestFullscreen && !document.fullscreenElement) document.documentElement.requestFullscreen().catch(function () {}); }
+    else { document.body.classList.remove('full'); sideOff(sideBefore, true);
+      if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(function () {}); }
+    $('full').setAttribute('aria-pressed', String(on)); $('full').setAttribute('aria-label', on ? 'Leave full screen' : 'Full screen');
+  }
+  document.addEventListener('mousemove', function (e) { if (document.body.classList.contains('full')) document.body.classList.toggle('bar-peek', e.clientY < 60); });
+  if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(function () {});
+  $('full').onclick = function () { setFull(!document.body.classList.contains('full')); };
+  document.addEventListener('fullscreenchange', function () { if (!document.fullscreenElement && document.body.classList.contains('full')) setFull(false); });
   $('close-toc').onclick = closeToc; $('scrim').onclick = closeToc;
 
   // Light or dark, as the docs do, and the text's size.
@@ -119,6 +140,8 @@
     var i = ids.indexOf(current);
     if (e.key === 'ArrowRight' && ids[i + 1]) show(ids[i + 1]);
     if (e.key === 'ArrowLeft' && ids[i - 1]) show(ids[i - 1]);
+    if ((e.key === 'f' || e.key === 'F') && !e.metaKey && !e.ctrlKey && !e.altKey) $('full').click();
+    if (e.key === '\\' && wide.matches) $('open-toc').click();
     if (e.key === 'Escape') { closeToc(); $('sizes').hidden = true; }
   });
   addEventListener('hashchange', function () { route(location.hash); });
