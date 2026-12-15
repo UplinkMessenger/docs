@@ -249,3 +249,13 @@ body.full .bar { transform: translateY(-100%); transition: transform .3s ease; }
 body.full .bar:hover, body.full .bar:focus-within { transform: none; }
 body.full.bar-peek .bar { transform: none; }
 body.full .page { padding-top: 2.5rem; }
+
+/* Installed, with the window's controls drawn over the page (the manifest's window-controls-overlay): the book's own
+   bar is the title bar, in the page's ground. It moves the window when dragged, leaves room for the window's buttons
+   on whichever side they are, and its own buttons still press (Matt, 2026-12-15: the grey bar at the top). */
+@media (display-mode: window-controls-overlay) {
+  .bar { -webkit-app-region: drag; app-region: drag;
+    padding-left: max(.5rem, env(titlebar-area-x, 0px));
+    padding-right: max(.5rem, calc(100vw - env(titlebar-area-x, 0px) - env(titlebar-area-width, 100vw))); }
+  .bar button, .bar a, .bar .progress { -webkit-app-region: no-drag; app-region: no-drag; }
+}
