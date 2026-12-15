@@ -56,6 +56,7 @@
     if ($(id).classList.contains('part')) { state.read[id] = 1; }
     if (id !== 'cover') { state.pos = { ch: id, frac: opts.frac || 0, at: Date.now() }; save(); }
     paint();
+    document.dispatchEvent(new CustomEvent('book:chapter', { detail: id }));
   }
   function chapterOf(el) { while (el && !(el.classList && el.classList.contains('chapter'))) el = el.parentNode; return el; }
   function route(hash, opts) {
@@ -121,6 +122,9 @@
     if (e.key === 'Escape') { closeToc(); $('sizes').hidden = true; }
   });
   addEventListener('hashchange', function () { route(location.hash); });
+
+  // For Read along (listen.js): open a chapter, and which is open.
+  window.bookReader = { show: show, current: function () { return current; } };
 
   $('start').onclick = function () { show(ids[1]); };
   $('resume-go').onclick = function () { if (state.pos) show(state.pos.ch, { frac: state.pos.frac }); };

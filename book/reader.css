@@ -134,3 +134,88 @@ body { font-size: var(--read-size); }
 .chapter .footnotes ol { padding-left: 1.4rem; }
 .chapter .footnotes li { margin: .35rem 0; line-height: 1.5; }
 .chapter .footnotes .fn-back { text-decoration: none; margin-left: .2rem; }
+
+/* A chapter's sections under it in the contents, opened for the chapter being read (Matt, 2026-12-15). */
+.contents .toc-secs { display: none; padding: 0 0 .3rem .7rem; margin: 0 0 0 .7rem; border-left: 1px solid var(--rule); }
+.contents li:has(> a[aria-current="true"]) > .toc-secs { display: block; }
+.contents .toc-secs a { padding: .32rem .6rem; font-size: .86rem; color: var(--ink-3); font-weight: 500 !important; background: none !important; }
+.contents .toc-secs a:hover { color: var(--ink); }
+.contents .toc-secs a.here { color: var(--ink); box-shadow: inset 2px 0 0 var(--ink-2); border-radius: 0; }
+
+/* On a wide screen, an unfolded phone included (about 840px and up), the contents stay open beside the page, as the
+   docs' own sidebar does (Matt, 2026-12-15: "also look good on a foldable phone ... both unfolded and folded"). */
+@media (min-width: 840px) {
+  :root { --side: 16.5rem; }
+  .contents, .contents[hidden] { display: block !important; top: 3.35rem; width: var(--side); box-shadow: none; z-index: 20; background: var(--bg); border-right: 1px solid var(--rule); }
+  .toc-head { top: 0; background: var(--bg); }
+  #close-toc, #open-toc, .scrim { display: none !important; }
+  .page { margin-left: calc(var(--side) + max(1rem, (100vw - var(--side) - 40rem) / 2)); margin-right: auto; }
+  .player { left: calc(var(--side) + .75rem) !important; }
+}
+@media (min-width: 1100px) { :root { --side: 19.5rem; } }
+
+/* A foldable that tells the browser where its fold is (two screens side by side): the contents fill the left one and
+   the page the right one, so nothing sits across the fold. */
+@media (horizontal-viewport-segments: 2) {
+  :root { --side: env(viewport-segment-width 0 0, 50vw); }
+  .contents, .contents[hidden] { display: block !important; top: 3.35rem; width: var(--side); box-shadow: none; z-index: 20; background: var(--bg); border-right: 0; }
+  #close-toc, #open-toc, .scrim { display: none !important; }
+  .page { margin-left: env(viewport-segment-left 1 0, 50vw); margin-right: 0; max-width: none; padding-left: 1.4rem; padding-right: 1.4rem; }
+  .player { left: calc(env(viewport-segment-left 1 0, 50vw) + .75rem) !important; right: .75rem; }
+}
+/* Folded flat into a laptop's shape (two screens, one over the other): the page above the fold, the player below. */
+@media (vertical-viewport-segments: 2) {
+  .page { padding-bottom: calc(100vh - env(viewport-segment-bottom 0 0, 100vh) + 2rem); }
+  .player { top: calc(env(viewport-segment-top 0 1, 50vh) + 1rem); bottom: auto; }
+}
+
+/* A folded phone's narrow screen (and any small one): a table's rows as cards, each value under its heading. */
+@media (max-width: 560px) {
+  .page .table { overflow: visible; }
+  .page .table table, .page .table tbody, .page .table tr, .page .table td { display: block; width: 100%; min-width: 0; box-sizing: border-box; }
+  .page .table thead { display: none; }
+  .page .table tr { border: 1px solid var(--rule); border-radius: 10px; padding: .55rem .75rem; margin: 0 0 .6rem; }
+  .page .table td { border: 0; padding: .2rem 0; }
+  .page .table td::before { content: attr(data-label); display: block; font: italic 800 .68rem/1.4 var(--display); letter-spacing: .12em; text-transform: uppercase; color: var(--ink-3); }
+  .page pre.code { font-size: .78em; }
+}
+@media (max-width: 360px) {
+  .page { padding-left: .9rem; padding-right: .9rem; }
+  .player { left: .4rem; right: .4rem; gap: .3rem; padding: .4rem .45rem; }
+  .player button { min-width: 2rem; }
+  .bar-title img { display: none; }
+}
+
+/* Read along. */
+.listen-btn { width: auto !important; padding: 0 .7rem !important; gap: .4rem; display: inline-flex; align-items: center; }
+.listen-word { font: 600 .85rem/1 var(--font); }
+.listen-btn[aria-pressed="true"] { border-color: var(--ink-2); color: var(--ink); }
+@media (max-width: 520px) { .listen-word { display: none; } .listen-btn { padding: 0 !important; width: 2.5rem !important; justify-content: center; } }
+.page .reading { background: color-mix(in srgb, var(--teal-ink, #3cc) 16%, transparent); border-radius: 6px; box-shadow: 0 0 0 .3rem color-mix(in srgb, var(--teal-ink, #3cc) 16%, transparent); transition: background .25s; }
+.player {
+  position: fixed; z-index: 40; left: .75rem; right: .75rem; bottom: max(.75rem, env(safe-area-inset-bottom));
+  max-width: 44rem; margin: 0 auto; display: flex; align-items: center; gap: .45rem; padding: .5rem .6rem;
+  background: var(--paper); border: 1px solid var(--rule-2); border-radius: 14px; box-shadow: var(--shadow); font-size: 15px;
+}
+.player button { background: none; border: 1px solid transparent; color: var(--ink-2); border-radius: 9px; cursor: pointer; font: 600 .82rem/1 var(--font); min-width: 2.3rem; height: 2.3rem; }
+.player button:hover { border-color: var(--rule-2); color: var(--ink); }
+.pl-play { background: var(--ink) !important; color: var(--bg) !important; border-radius: 50% !important; width: 2.6rem; height: 2.6rem !important; display: grid; place-items: center; }
+.pl-play svg { width: 1.15rem; height: 1.15rem; }
+.pl-i-pause, .player.playing .pl-i-play { display: none; }
+.player.playing .pl-i-pause { display: block; }
+.pl-mid { flex: 1; min-width: 0; display: grid; grid-template-columns: 1fr auto; gap: .25rem .6rem; align-items: center; }
+.pl-title { grid-column: 1 / -1; font-weight: 600; font-size: .86rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--ink); }
+.pl-track { height: 5px; background: var(--rule); border-radius: 5px; overflow: hidden; cursor: pointer; }
+.pl-track i { display: block; height: 100%; width: 0; background: var(--ink-2); }
+.pl-time { font-variant-numeric: tabular-nums; color: var(--ink-3); font-size: .78rem; }
+body.listening .page { padding-bottom: 7rem; }
+body.listening .toast { bottom: 5.5rem; }
+@media (max-width: 520px) { #pl-back, #pl-fwd { display: none; } }
+
+/* A picture that can be described aloud: a press says what it shows (Matt, 2026-12-15). */
+.page pre.pic { position: relative; cursor: pointer; }
+.page pre.pic:hover, .page pre.pic:focus-visible { outline: 1px solid var(--rule-2); outline-offset: 2px; }
+.pic-say { position: sticky; left: 100%; float: right; margin: -.2rem -.2rem .3rem .6rem; padding: .3rem .6rem; border-radius: 999px;
+  border: 1px solid var(--rule-2); background: var(--paper); color: var(--ink-2); font: 600 .74rem/1 var(--font); cursor: pointer; }
+.page pre.pic.saying { outline: 2px solid color-mix(in srgb, var(--teal-ink, #3cc) 70%, transparent); outline-offset: 2px; }
+.page pre.pic.saying .pic-say { background: var(--ink); color: var(--bg); }
