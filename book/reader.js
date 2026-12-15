@@ -119,9 +119,13 @@
   $('close-toc').onclick = closeToc; $('scrim').onclick = closeToc;
 
   // Light or dark, as the docs do, and the text's size.
+  // The installed app's title bar (and a phone's browser bar) in the page's own ground, black or white with the theme,
+  // never the browser's grey (Matt, 2026-12-15).
+  function barColour() { var m = $('theme-color'); if (m) m.content = getComputedStyle(document.body).getPropertyValue('--bg').trim() || '#040406'; }
+  barColour();
   $('theme').onclick = function () {
     var r = document.documentElement; var next = r.dataset.theme === 'light' ? 'dark' : 'light';
-    r.dataset.theme = next; store.set('uplink-book-theme', next);
+    r.dataset.theme = next; store.set('uplink-book-theme', next); barColour();
   };
   var size = parseInt(store.get('uplink-book-size') || '17', 10);
   $('size-now').textContent = size;
