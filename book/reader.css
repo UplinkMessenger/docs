@@ -261,7 +261,7 @@ body.full .page { padding-top: 2.5rem; }
 }
 
 /* ---- The book as an e-book (Matt, 2026-12-15: "I want this whole book to appear more like an ebook with color") ----
-   Reading themes as an e-reader has them: Paper (warm white, the first look), Sepia, and Night (the docs' dark). The
+   Reading themes as an e-reader has them: Paper (warm white, the first look), White, and Night (the docs' dark). The
    text is set in a book face (Literata) and the headings keep Uplink's Saira; one ink colour per theme, a book's
    rubric, marks the part names, links and the line being read. The page turns are a book's: a rule, the chapter's
    number, and plain previous and next lines, with no cards. */
@@ -272,11 +272,11 @@ body.full .page { padding-top: 2.5rem; }
   --rule: rgba(60, 40, 20, .14); --rule-2: rgba(60, 40, 20, .26); --line: rgba(42, 36, 32, .85);
   --accent: #2a2420; --on-accent: #fbf8f1; --rubric: #9b3a26;
 }
-:root[data-paper="sepia"] {
-  --bg: #efe2c8; --paper: #f5ead4; --paper-2: #e7d7b8; --mist: rgba(80, 50, 20, .07);
-  --ink: #3b2b1c; --ink-2: rgba(59, 43, 28, .82); --ink-3: rgba(59, 43, 28, .58);
-  --rule: rgba(80, 50, 20, .16); --rule-2: rgba(80, 50, 20, .3); --line: rgba(59, 43, 28, .85);
-  --accent: #3b2b1c; --on-accent: #f5ead4; --rubric: #8a4316;
+:root[data-paper="white"] {
+  --bg: #ffffff; --paper: #f7f7f5; --paper-2: #efefec; --mist: rgba(0, 0, 0, .05);
+  --ink: #1d1d1f; --ink-2: rgba(29, 29, 31, .8); --ink-3: rgba(29, 29, 31, .55);
+  --rule: rgba(0, 0, 0, .12); --rule-2: rgba(0, 0, 0, .24); --line: rgba(29, 29, 31, .85);
+  --accent: #1d1d1f; --on-accent: #ffffff; --rubric: #9b3a26;
 }
 .page { font-family: var(--book-font); }
 .page p, .page li, .page td, .page blockquote, .page .lede { font-family: var(--book-font); font-size: 1.04em; line-height: 1.72; font-optical-sizing: auto; }
@@ -291,15 +291,17 @@ body.full .page { padding-top: 2.5rem; }
 .contents li.done .toc-t::after { color: var(--rubric); }
 .player, .contents, .bar { font-family: var(--font); }
 
-/* The page turns: no cards, a rule and two lines, as at a chapter's end in a book. */
-.page .prevnext { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; margin: 4rem 0 2rem; padding-top: 1.6rem; border-top: 1px solid var(--rule); position: relative; }
-.page .prevnext::before { content: '❦'; position: absolute; top: -.8em; left: 50%; transform: translateX(-50%); padding: 0 .7em; background: var(--bg); color: var(--rubric); font-size: 1.1rem; line-height: 1.6; }
-.page .prevnext a, .page .prevnext a:hover { border: 0 !important; background: none !important; box-shadow: none !important; transform: none !important; padding: .2rem 0; border-radius: 0; color: var(--ink); text-decoration: none; }
-.page .prevnext a::after { display: none !important; }
-.page .prevnext small { color: var(--rubric); font: italic 700 .74rem/1.4 var(--display); letter-spacing: .16em; }
-.page .prevnext span { font: italic 400 1.12rem/1.35 var(--book-font); color: var(--ink); }
-.page .prevnext a:hover span { text-decoration: underline; text-decoration-color: var(--rubric); text-underline-offset: .2em; }
-@media (max-width: 560px) { .page .prevnext { grid-template-columns: 1fr; gap: 1.2rem; } .page .prevnext .next { grid-column: 1; } }
+/* The page turns: two plain buttons with one thin border each, no second ring, no lift (Matt, 2026-12-15: "simplify
+   these buttons too remove the double border"). */
+.page .prevnext { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin: 3.5rem 0 2rem; }
+.page .prevnext a, .page .prevnext a:hover { border: 1px solid var(--rule-2) !important; background: none !important; box-shadow: none !important; transform: none !important; padding: .85rem 1.1rem; border-radius: 6px; color: var(--ink); text-decoration: none; }
+.page .prevnext a:hover { border-color: var(--ink-3) !important; background: var(--mist) !important; }
+.page .prevnext a::after, .page .prevnext a::before { display: none !important; }
+.page .prevnext small { color: var(--ink-3); font: 600 .72rem/1.4 var(--font); letter-spacing: .08em; text-transform: uppercase; font-style: normal; }
+.page .prevnext span { font: 600 1rem/1.35 var(--font); color: var(--ink); font-style: normal; }
+/* Side by side on a phone too (Matt, 2026-12-15), the docs' own stacking undone; smaller words to fit. */
+@media (max-width: 720px) { .page .prevnext { grid-template-columns: 1fr 1fr !important; gap: .6rem; } .page .prevnext .next { grid-column: 2 !important; }
+  .page .prevnext a, .page .prevnext a:hover { padding: .7rem .8rem; } .page .prevnext span { font-size: .9rem; } }
 
 /* The cover's buttons as a book's title page has them: one plain button in the ink, the other a text link. */
 .cover .go { border-radius: 2px; font-family: var(--display); }
