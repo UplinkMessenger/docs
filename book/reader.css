@@ -49,7 +49,7 @@ body { font-size: var(--read-size); }
 .toc-m small { color: var(--ink-3); font-size: .75rem; white-space: nowrap; }
 .toc-bar { flex: 1; height: 3px; border-radius: 3px; background: var(--rule); overflow: hidden; }
 .toc-bar i { display: block; height: 100%; width: 0; background: var(--ink-2); }
-.contents li.done .toc-t::after { content: ' ✓'; color: var(--teal-ink); }
+.contents li.done .toc-t::after { content: ' ✓'; color: var(--ink-3); }
 .scrim { position: fixed; inset: 0; z-index: 45; background: rgba(0, 0, 0, .45); }
 
 /* The page: one column, the docs' type. */
@@ -191,7 +191,9 @@ body { font-size: var(--read-size); }
 .listen-word { font: 600 .85rem/1 var(--font); }
 .listen-btn[aria-pressed="true"] { border-color: var(--ink-2); color: var(--ink); }
 @media (max-width: 520px) { .listen-word { display: none; } .listen-btn { padding: 0 !important; width: 2.5rem !important; justify-content: center; } }
-.page .reading { background: color-mix(in srgb, var(--teal-ink, #3cc) 16%, transparent); border-radius: 6px; box-shadow: 0 0 0 .3rem color-mix(in srgb, var(--teal-ink, #3cc) 16%, transparent); transition: background .25s; }
+/* The line being read, in the brand's greys (Matt, 2026-12-15: the green "doesn't match the brand's greyscale"). */
+.page .reading { background: color-mix(in srgb, var(--ink) 12%, transparent); border-radius: 0; border-left: 3px solid var(--ink-2); margin-left: -1.1rem; margin-right: -.8rem; padding: .45rem .8rem .45rem calc(1.1rem - 3px); transition: background .25s; }
+.page li.reading { margin-left: calc(-1.1rem - 1.2em); padding-left: calc(1.1rem + 1.2em - 3px); }
 .player {
   position: fixed; z-index: 40; left: .75rem; right: .75rem; bottom: max(.75rem, env(safe-area-inset-bottom));
   max-width: 44rem; margin: 0 auto; display: flex; align-items: center; gap: .45rem; padding: .5rem .6rem;
@@ -217,5 +219,12 @@ body.listening .toast { bottom: 5.5rem; }
 .page pre.pic:hover, .page pre.pic:focus-visible { outline: 1px solid var(--rule-2); outline-offset: 2px; }
 .pic-say { position: sticky; left: 100%; float: right; margin: -.2rem -.2rem .3rem .6rem; padding: .3rem .6rem; border-radius: 999px;
   border: 1px solid var(--rule-2); background: var(--paper); color: var(--ink-2); font: 600 .74rem/1 var(--font); cursor: pointer; }
-.page pre.pic.saying { outline: 2px solid color-mix(in srgb, var(--teal-ink, #3cc) 70%, transparent); outline-offset: 2px; }
+.page pre.pic.saying { outline: 2px solid var(--ink-2); outline-offset: 2px; }
 .page pre.pic.saying .pic-say { background: var(--ink); color: var(--bg); }
+
+/* Room between cards, so one lifted on hover never meets the next (Matt, 2026-12-15: "the cards touch each other when
+   hovered"): the previous/next cards, a table's rows as cards, and the contents' rows. */
+.page .prevnext { gap: 1.5rem; }
+.contents ol { display: flex; flex-direction: column; gap: 3px; }
+.contents .toc-secs { gap: 1px; }
+.page .table tr { margin-bottom: .9rem; }

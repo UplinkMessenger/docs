@@ -297,7 +297,7 @@
   "file": "51-layers-keys-hub.md",
   "n": 0,
   "kind": "picture",
-  "text": "This picture shows the layers of the Uplink SDK, stacked from the page down to the protocol. At the top, on a web page, sit the web component, which puts a space's chat on a page with one tag, and a dashboard, a static page you host yourself. Both are built on the layer below: the libraries used in programs, a Rust core that is the reference, plus TypeScript for browsers and Node, Go, and Dart for Flutter. An arrow leads down from the libraries to the bottom layer, the written protocol and its test vectors, which every library is held to byte for byte. Those vectors cover keys, names, signatures, sign-in, sealed and signed packets, rosters, feeds, cards, the automod, and what must be refused. Off to the side, the command line is used from a shell and is built on the Rust core."
+  "text": "This picture shows the layers of the Uplink SDK, stacked from top to bottom. At the top, for use on a web page, sit the web component, which puts a space's chat on a page in one tag, and a dashboard, a static page you host yourself. These are built on the layer below, the libraries used in a program: the Rust core, which is the reference, then TypeScript for the browser and Node, Go, and Dart for Flutter. An arrow leads down from the libraries to the bottom layer, which they are held to byte for byte: the written protocol and its test vectors, covering keys, names, signatures, sign-in, sealed and signed packets, rosters, feeds, the automod, threads, groups, push hints, and what must be refused. Off to the side, for use from a shell, is the command line, built on the Rust core."
  },
  {
   "file": "51-layers-keys-hub.md",
@@ -333,7 +333,7 @@
   "file": "52-spaces-rosters-chat.md",
   "n": 4,
   "kind": "picture",
-  "text": "This picture shows the shape of a leader's feed. Each post at the top level is written by a leader, who needs the send messages permission. Hanging under each post are comments, from anyone with the comment permission, and replies within those comments. Then the next post follows with its own comments beneath it."
+  "text": "This picture shows how a feed is shaped, as a tree of posts and the talk under them. At the top is a post, written by a host, which needs the send messages permission. Under it hang comments, which anyone with the comment permission may write. Under a comment can come a reply, and under that a reply to the reply, three levels in all. Then another comment hangs from the same post, and below, a second post starts its own tree the same way."
  },
  {
   "file": "52-spaces-rosters-chat.md",
@@ -384,38 +384,110 @@
   "text": null
  },
  {
-  "file": "54-examples-tests-roadmap.md",
+  "file": "54-members-only.md",
   "n": 0,
   "kind": "picture",
-  "text": "This picture shows how the pieces of a community built on Uplink fit together. At the top, the owner's key, kept offline, signs once that the bot is an admin, leaders are members, and newcomers may comment. Below it, your server holds the bot key, posts cards and runs the keeper, and trades sealed packets with the relay's hub. The hub holds the rooms of the feed space and the lobby space. Two kinds of reader connect to those rooms: your app or site, showing the web component in feed mode with each visitor's own key, and the Uplink app, using the same link and the same spaces."
+  "text": "This picture shows where a members-only space's pieces come from. At the top, the owner's key signs the member list, which holds its version, epoch, history policy, a digest, who was removed and the list admins, along with pages of up to four hundred members, each with a public key, the epoch they joined in and when. Next, the space's seed leads to a base, and the base together with the owner's public key is hashed to give the members room. Then the seed also leads to the epoch zero key, which seals the list, its pages, the key boxes and requests, while random keys made fresh become epoch one, epoch two and onward, which seal everything people say. At the bottom, an arrow leads to one box per member and epoch, sealed under a key derived from the conversation key between the issuer and that member."
  },
  {
-  "file": "54-examples-tests-roadmap.md",
+  "file": "54-members-only.md",
   "n": 1,
-  "kind": "code",
-  "text": null
+  "kind": "picture",
+  "text": "This picture shows the layout of a packet in a members-only room. First, in the clear, comes the epoch, four bytes, which tells a reader which epoch's key to use. After it comes the sealed part, encrypted with A-E-S two fifty six G-C-M under that epoch's key: a twelve byte nonce, then the ciphertext, then a sixteen byte tag at the end. The associated data is the same label as for any other packet."
  },
  {
-  "file": "54-examples-tests-roadmap.md",
+  "file": "54-members-only.md",
   "n": 2,
-  "kind": "code",
-  "text": null
+  "kind": "picture",
+  "text": "This picture shows how someone is let into a members-only space, as an exchange between three parties: the owner or a list admin on the left, the relay in the middle, and Alice on the right. First the owner signs a new version of the list with Alice in it. Then the list and its pages, sealed under epoch zero, go to the room, where they are kept, and the list also goes to the hub so the relay can check it. Next an invite goes to Alice's id, and the relay holds it while she is away. Alice opens the invite with her own key and finds the seed, name, owner and kind of the space, the list, and her key boxes. Finally an arrow leads from Alice back to the relay as she joins the room with its token, as a member."
  },
  {
-  "file": "54-examples-tests-roadmap.md",
+  "file": "54-members-only.md",
   "n": 3,
   "kind": "code",
   "text": null
  },
  {
-  "file": "54-examples-tests-roadmap.md",
+  "file": "54-members-only.md",
+  "n": 4,
+  "kind": "picture",
+  "text": "This picture shows which old epochs a newcomer may read under each history policy. Across the top runs time, cut into epochs a day long, epoch one through epoch five, started by daily ticks. Dana is added partway through epoch five. Under the policy all, she gets every epoch from epoch one on. Under last days two, she gets epoch three onward, because epoch three ended within two days of her join, though it started up to three days back. Under from join, she gets only epoch six onward, the new epoch that adding her started."
+ },
+ {
+  "file": "54-members-only.md",
+  "n": 5,
+  "kind": "code",
+  "text": null
+ },
+ {
+  "file": "55-threads-groups-push.md",
+  "n": 0,
+  "kind": "picture",
+  "text": "This picture shows a thread three levels deep and the two fields each message carries. At the top is the post, at depth zero, with neither field set. Under it a comment, at depth one, names the post as its thread, with no parent. Under the comment a reply, at depth two, names the post as its thread and the comment as its parent. Under that, a reply at depth three names the post and the reply above it. A fourth level is refused by writers and dropped by readers. Further down, another reply and another comment hang at depths two and one."
+ },
+ {
+  "file": "55-threads-groups-push.md",
+  "n": 1,
+  "kind": "picture",
+  "text": "This picture shows the layout of a reaction packet, written as J-SON. It starts with its type, react, then a signature, then the id of the message being reacted to. Next comes the emoji, here a thumbs up, then a flag saying whether the reaction is being added or taken away, the time in milliseconds, and finally the signer's key."
+ },
+ {
+  "file": "55-threads-groups-push.md",
+  "n": 2,
+  "kind": "picture",
+  "text": "This picture shows how each comment is judged by its own time when comments are switched on and off. Time runs left to right. First the post is sent with comments off, so a comment written then is not shown. Later a moderator turns comments on, and a comment written after that is shown. Later still the post's writer turns them off again, and a comment written after that is set aside."
+ },
+ {
+  "file": "55-threads-groups-push.md",
+  "n": 3,
+  "kind": "picture",
+  "text": "This picture shows how a group's channel gets its seed and its room. On the left, the group's seed is derived with the label channel and the channel's name, here general, which leads down to the channel's seed, and from that its token and key, just like any space's seed. On the right, the group's chat room is hashed together with the channel name, and its first sixteen bytes become the channel's room. At the bottom, the picture notes that the group's roster is believed in every channel, and that the channel list is signed by the owner and said in the group's room."
+ },
+ {
+  "file": "55-threads-groups-push.md",
+  "n": 4,
+  "kind": "picture",
+  "text": "This picture shows how a push notification travels with no words in it, across four parties: the writer's device, the relay, Apple's and Google's push services, and the phone. First the writer's device sends the message, sealed, to the room on the relay. Then it sends a hint carrying a scope, a token, the kinds, buckets, and a sealed hint. The relay matches it against registrations and passes the scope and hint on to the push service. The push service wakes the app on the phone, which opens the hint, checks the roster, and shows a notification. Only when the person opens the chat does the phone read the message itself."
+ },
+ {
+  "file": "56-examples-tests-roadmap.md",
+  "n": 0,
+  "kind": "picture",
+  "text": "This picture shows the shape of a real deployment. At the top, the owner's key, kept offline, signs once that the bot is an admin, hosts are members, and newcomers may comment. An arrow leads down to your server, which holds the bot's key, posts cards and runs the keeper. Your server swaps sealed packets with the relay's hub, which holds the feed space's room and the lobby space's room. Below, two clients connect up to the hub: your app or site, with the chat component in feed mode and each visitor's own key, and the Uplink app, which uses the same link and the same spaces."
+ },
+ {
+  "file": "56-examples-tests-roadmap.md",
+  "n": 1,
+  "kind": "code",
+  "text": null
+ },
+ {
+  "file": "56-examples-tests-roadmap.md",
+  "n": 2,
+  "kind": "code",
+  "text": null
+ },
+ {
+  "file": "56-examples-tests-roadmap.md",
+  "n": 3,
+  "kind": "code",
+  "text": null
+ },
+ {
+  "file": "56-examples-tests-roadmap.md",
   "n": 4,
   "kind": "picture",
   "text": "This picture shows what happens when someone taps a trade card. The path splits in two. Inside the trading desk's own web app, the tap raises the uplink-embed event, the page cancels it, and opens its trade screen from the card's kind and data. In the Uplink app, the system is handed the card's web link instead, which opens the desk's mobile app if it is installed, or the desk's site otherwise."
  },
  {
-  "file": "54-examples-tests-roadmap.md",
+  "file": "56-examples-tests-roadmap.md",
   "n": 5,
+  "kind": "code",
+  "text": null
+ },
+ {
+  "file": "56-examples-tests-roadmap.md",
+  "n": 6,
   "kind": "code",
   "text": null
  },
