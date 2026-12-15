@@ -125,10 +125,18 @@
   function barColour() { var m = $('theme-color'); if (m) m.content = getComputedStyle(document.body).getPropertyValue('--bg').trim() || '#040406';
     if (window.UplinkBook && m) window.UplinkBook.bar(m.content); } // the Android app's bars (tool/book-apk)
   barColour();
+  // The reading themes, as an e-reader's (Matt, 2026-12-15: "appear more like an ebook with color"): paper, sepia and
+  // night, in turn. Paper and sepia are the docs' light look with warm grounds; night is the docs' dark.
+  var THEMES = ['paper', 'sepia', 'dark'], NAMES = { paper: 'Paper', sepia: 'Sepia', dark: 'Night' };
+  function themeNow() { var r = document.documentElement; return r.dataset.theme === 'dark' ? 'dark' : (r.dataset.paper || 'paper'); }
+  function themeLabel() { var n = THEMES[(THEMES.indexOf(themeNow()) + 1) % 3]; $('theme').setAttribute('aria-label', 'Theme: ' + NAMES[themeNow()] + '. Switch to ' + NAMES[n]); $('theme').title = NAMES[themeNow()] + ' (switch to ' + NAMES[n] + ')'; }
   $('theme').onclick = function () {
-    var r = document.documentElement; var next = r.dataset.theme === 'light' ? 'dark' : 'light';
-    r.dataset.theme = next; store.set('uplink-book-theme', next); barColour();
+    var r = document.documentElement, next = THEMES[(THEMES.indexOf(themeNow()) + 1) % 3];
+    r.dataset.theme = next === 'dark' ? 'dark' : 'light';
+    if (next === 'dark') delete r.dataset.paper; else r.dataset.paper = next;
+    store.set('uplink-book-theme', next); barColour(); themeLabel(); toast(NAMES[next]);
   };
+  themeLabel();
   var size = parseInt(store.get('uplink-book-size') || '17', 10);
   $('size-now').textContent = size;
   $('size').onclick = function () { $('sizes').hidden = !$('sizes').hidden; $('size').setAttribute('aria-expanded', String(!$('sizes').hidden)); };
