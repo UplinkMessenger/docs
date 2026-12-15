@@ -107,8 +107,9 @@
   var sideBefore = false;
   function setFull(on) {
     if (on) { sideBefore = document.body.classList.contains('side-off'); document.body.classList.add('full', 'side-off');
-      if (document.documentElement.requestFullscreen && !document.fullscreenElement) document.documentElement.requestFullscreen().catch(function () {}); }
-    else { document.body.classList.remove('full'); sideOff(sideBefore, true);
+      if (window.UplinkBook) window.UplinkBook.full(true);
+      else if (document.documentElement.requestFullscreen && !document.fullscreenElement) document.documentElement.requestFullscreen().catch(function () {}); }
+    else { document.body.classList.remove('full'); sideOff(sideBefore, true); if (window.UplinkBook) window.UplinkBook.full(false);
       if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(function () {}); }
     $('full').setAttribute('aria-pressed', String(on)); $('full').setAttribute('aria-label', on ? 'Leave full screen' : 'Full screen');
   }
@@ -121,7 +122,8 @@
   // Light or dark, as the docs do, and the text's size.
   // The installed app's title bar (and a phone's browser bar) in the page's own ground, black or white with the theme,
   // never the browser's grey (Matt, 2026-12-15).
-  function barColour() { var m = $('theme-color'); if (m) m.content = getComputedStyle(document.body).getPropertyValue('--bg').trim() || '#040406'; }
+  function barColour() { var m = $('theme-color'); if (m) m.content = getComputedStyle(document.body).getPropertyValue('--bg').trim() || '#040406';
+    if (window.UplinkBook && m) window.UplinkBook.bar(m.content); } // the Android app's bars (tool/book-apk)
   barColour();
   $('theme').onclick = function () {
     var r = document.documentElement; var next = r.dataset.theme === 'light' ? 'dark' : 'light';
