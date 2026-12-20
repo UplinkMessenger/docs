@@ -1,0 +1,58 @@
+name: Docs
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+          path: docs
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          repository: UplinkMessenger/Uplink
+          ref: 4e7cd1f3eba072c0070157e6fce09c2e270ea9eb
+          persist-credentials: false
+          path: app
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          repository: UplinkMessenger/uplink-sdk
+          ref: d1016840bee05047006699f4e099bd4b9ddc5541
+          persist-credentials: false
+          path: sdk
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 24
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7
+        with:
+          go-version-file: sdk/go/go.mod
+          cache: false
+      - uses: dart-lang/setup-dart@2286a0c042b44434fe26d292bbce8d34f7ec662b # v1
+        with:
+          sdk: stable
+      - name: Render and verify the documentation and both book readers
+        working-directory: app
+        run: |
+          mv docs-src "$RUNNER_TEMP/bundled-docs"
+          ln -s "$GITHUB_WORKSPACE/docs" docs-src
+          node tool/build-docs.mjs
+          node tool/build-docs.mjs --check
+          node tool/build-book.mjs --no-epub
+          node tool/build-book.mjs --book tech --no-epub
+      - name: Compile the published TypeScript, Rust, Go and Dart examples
+        run: |
+          npm ci --ignore-scripts --prefix sdk/js
+          node docs/sdk/check.mjs sdk
