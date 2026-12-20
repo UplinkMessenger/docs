@@ -52,6 +52,9 @@ jobs:
           node tool/build-docs.mjs --check
           node tool/build-book.mjs --no-epub
           node tool/build-book.mjs --book tech --no-epub
+      - name: Populate the package cache used by the offline Dart example builder
+        run: dart pub get
+        working-directory: sdk/dart
       - name: Compile the published TypeScript, Rust, Go and Dart examples
         run: |
           npm ci --ignore-scripts --prefix sdk/js
