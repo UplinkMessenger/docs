@@ -1,4 +1,4 @@
-[![Uplink docs · View the latest CI results](https://raw.githubusercontent.com/UplinkMessenger/Uplink/project-status/uplink-docs.svg)](https://uplinkmessenger.com/tests/?repo=uplink-docs)
+[![Uplink docs · View the latest CI results](https://raw.githubusercontent.com/UplinkMessenger/Uplink/project-status/docs.svg)](https://uplinkmessenger.com/tests/?repo=docs)
 
 Learn how to use Uplink, run a relay or build your own chat client.
 
